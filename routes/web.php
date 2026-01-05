@@ -1,0 +1,39 @@
+<?php
+
+use App\Http\Controllers\{ClientController, DashboardController, DeadlineController, OfficeController};
+use Illuminate\Support\Facades\Route;
+
+// 1. Redireciona a raiz para o login
+Route::get('/', function () {
+    return redirect()->route('login');
+});
+
+// 2. Rota de erro de assinatura (Apenas para usuários logados)
+Route::get('/assinatura-expirada', function () {
+    return view('errors.subscription_expired');
+})->name('subscription.expired')->middleware('auth');
+
+// 3. Importa as rotas do Breeze (Login, Logout, etc.)
+
+// 4. Grupo de rotas protegidas por login
+Route::middleware(['auth'])->group(function () {
+
+    // A. Rotas do Super Admin (Gerenciar Escritórios)
+    Route::middleware(['superadmin'])->group(function () {
+        Route::resource('offices', OfficeController::class);
+    });
+
+    // B. Rotas do Escritório/Contador (Protegidas por assinatura)
+    // Se o sistema voltar, você pode colocar o 'check.subscription' aqui depois
+    Route::middleware(['check.subscription'])->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/deadlines/report-pdf', [DeadlineController::class, 'exportPdf'])->name('deadlines.export-pdf');
+
+        Route::resource('clients', ClientController::class);
+        Route::resource('deadlines', DeadlineController::class);
+        Route::post('/clients/{client}/documents', [ClientController::class, 'storeDocument'])->name('clients.documents.store');
+        Route::post('/clients/{client}/send-documents', [ClientController::class, 'sendDocuments'])->name('clients.sendDocuments');
+    });
+}); // Este fecha o grupo 'auth'
+
+require __DIR__ . '/auth.php';

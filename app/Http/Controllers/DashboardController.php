@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Deadline;
+use App\Models\Client;
+
+class DashboardController extends Controller
+{
+    public function index()
+    {
+        if (auth()->user()->role === 'super_admin') {
+            return redirect()->route('offices.index');
+        }
+
+        $officeId = auth()->user()->office_id;
+
+        // 1. Total de clientes SOMENTE ATIVOS (O Global Scope já cuida do office_id)
+        $totalClientsActive = Client::where('is_active', true)->count();
+
+        // 2. Soma de todos os honorários de clientes ativos
+        $totalFees = Client::where('is_active', true)->sum('fee_value');
+
+        // 3. Próximos 5 vencimentos de honorários do mês
+        $upcomingFees = Client::where('is_active', true)
+            ->whereNotNull('fee_value')
+            ->orderBy('due_day', 'asc')
+            ->take(5)
+            ->get();
+
+        // 4. Prazos (Deadlines) do Escritório
+        $totalPending = Deadline::where('status', 'pending')
+            ->whereHas('client', function ($query) use ($officeId) {
+                $query->where('office_id', $officeId);
+            })->count();
+
+        $totalDone = Deadline::where('status', 'done')
+            ->whereHas('client', function ($query) use ($officeId) {
+                $query->where('office_id', $officeId);
+            })->count();
+
+        // 5. Próximos 7 dias de prazos/obrigações
+        $upcomingDeadlines = Deadline::with('client')
+            ->whereHas('client', function ($query) use ($officeId) {
+                $query->where('office_id', $officeId);
+            })
+            ->where('status', 'pending')
+            ->whereDate('due_date', '<=', now()->addDays(7))
+            ->orderBy('due_date', 'asc')
+            ->get();
+
+        return view('dashboard.index', compact(
+            'totalClientsActive',
+            'totalFees',
+            'upcomingFees',
+            'totalPending',
+            'totalDone',
+            'upcomingDeadlines'
+        ));
+    }
+}
