@@ -46,6 +46,7 @@ class OfficeController extends Controller
                 'email'     => $request->email,
                 'whatsapp'  => preg_replace('/\D/', '', $request->whatsapp),
                 'plan_type' => 'trial',              // Define que começa como teste
+                'plan_price' => 0.00,
                 'expires_at' => now()->addDays(60),  // Define os 2 meses de validade
                 'is_active' => true                  // Garante que o acesso está liberado
             ]);
@@ -79,10 +80,11 @@ class OfficeController extends Controller
             'email' => 'required|email',
             'plan_type' => 'required|in:trial,mensal,semestral,anual',
             'is_active' => 'required|boolean',
+            'plan_price' => 'required|numeric|min:0',
         ]);
 
         // Pegamos todos os dados validados
-        $data = $request->only(['name', 'email', 'whatsapp', 'plan_type', 'is_active']);
+        $data = $request->only(['name', 'email', 'whatsapp', 'plan_type', 'is_active', 'plan_price']);
 
         // Lógica de Renovação que você já criou
         if ($request->has('renew')) {

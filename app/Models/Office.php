@@ -16,9 +16,10 @@ class Office extends Model
         'email',
         'whatsapp',
         'plan_type',
+        'plan_price',
         'expires_at',
         'is_active',
-        'last_payment_at' // <-- Verifique se todos têm aspas e vírgulas
+        'last_payment_at'
     ];
 
     protected $casts = [

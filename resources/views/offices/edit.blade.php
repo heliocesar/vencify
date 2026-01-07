@@ -48,21 +48,27 @@
                     Assinatura e Status
                 </h3>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {{-- Edição do Bloco 2 no edit.blade.php --}}
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6"> {{-- Alterado para 3 colunas --}}
                     {{-- Tipo de Plano --}}
                     <div>
                         <label class="text-xs font-bold text-gray-500 uppercase ml-1">Plano Atual</label>
-                        <select name="plan_type"
+                        <select name="plan_type" id="plan_type_select"
                             class="w-full rounded-2xl border-gray-100 bg-gray-50 p-3 font-bold text-gray-700">
-                            <option value="trial" {{ $office->plan_type == 'trial' ? 'selected' : '' }}>Trial (60 dias)
-                            </option>
-                            <option value="mensal" {{ $office->plan_type == 'mensal' ? 'selected' : '' }}>Mensal (R$ 20,90)
-                            </option>
+                            <option value="trial" {{ $office->plan_type == 'trial' ? 'selected' : '' }}>Trial</option>
+                            <option value="mensal" {{ $office->plan_type == 'mensal' ? 'selected' : '' }}>Mensal</option>
                             <option value="semestral" {{ $office->plan_type == 'semestral' ? 'selected' : '' }}>Semestral
-                                (R$ 19,90/mês)</option>
-                            <option value="anual" {{ $office->plan_type == 'anual' ? 'selected' : '' }}>Anual (R$
-                                17,90/mês)</option>
+                            </option>
+                            <option value="anual" {{ $office->plan_type == 'anual' ? 'selected' : '' }}>Anual</option>
                         </select>
+                    </div>
+
+                    {{-- NOVO: Valor da Assinatura --}}
+                    <div>
+                        <label class="text-xs font-bold text-gray-500 uppercase ml-1">Valor Cobrado (R$)</label>
+                        <input type="number" step="0.01" name="plan_price" id="plan_price_input"
+                            value="{{ $office->plan_price ?? '0.00' }}"
+                            class="w-full rounded-2xl border-gray-100 bg-gray-50 p-3 font-bold text-indigo-600">
                     </div>
 
                     {{-- Status da Conta --}}
@@ -71,8 +77,7 @@
                         <select name="is_active"
                             class="w-full rounded-2xl border-gray-100 bg-gray-50 p-3 font-bold text-gray-700">
                             <option value="1" {{ $office->is_active ? 'selected' : '' }}>Liberado</option>
-                            <option value="0" {{ !$office->is_active ? 'selected' : '' }}>Bloqueado Manualmente
-                            </option>
+                            <option value="0" {{ !$office->is_active ? 'selected' : '' }}>Bloqueado</option>
                         </select>
                     </div>
                 </div>
@@ -105,4 +110,32 @@
             </div>
         </form>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const planSelect = document.getElementById('plan_type_select');
+            const priceInput = document.getElementById('plan_price_input');
+
+            // Mapeamento de preços
+            const prices = {
+                'trial': '0.00',
+                'mensal': '40.00',
+                'semestral': '35.00',
+                'anual': '30.00'
+            };
+
+            planSelect.addEventListener('change', function() {
+                const selectedPlan = this.value;
+
+                if (prices[selectedPlan] !== undefined) {
+                    priceInput.value = prices[selectedPlan];
+
+                    // Pequeno feedback visual de brilho ao mudar o valor
+                    priceInput.classList.add('ring-2', 'ring-indigo-500');
+                    setTimeout(() => {
+                        priceInput.classList.remove('ring-2', 'ring-indigo-500');
+                    }, 500);
+                }
+            });
+        });
+    </script>
 @endsection
