@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Deadline;
 use App\Models\Client;
+use App\Models\ClientCertificate;
 
 class DashboardController extends Controller
 {
@@ -50,13 +51,36 @@ class DashboardController extends Controller
             ->orderBy('due_date', 'asc')
             ->get();
 
+        // 6. Certificados Digitais vencendo nos próximos 30 dias
+        $upcomingCertificates = \App\Models\ClientCertificate::with('client')
+            ->whereHas('client', function ($query) use ($officeId) {
+                $query->where('office_id', $officeId);
+            })
+            ->where('expires_at', '<=', now()->addDays(30))
+            ->orderBy('expires_at', 'asc')
+            ->get();
+
         return view('dashboard.index', compact(
             'totalClientsActive',
             'totalFees',
             'upcomingFees',
             'totalPending',
             'totalDone',
-            'upcomingDeadlines'
+            'upcomingDeadlines',
+            'upcomingCertificates'
         ));
+    }
+
+    public function confirmCertificateView($id)
+    {
+        $cert = ClientCertificate::findOrFail($id);
+
+        // Atualiza apenas se ainda não foi visualizado ou para atualizar a data do último clique
+        $cert->update([
+            'last_alert_viewed_at' => now()
+        ]);
+
+        // Retorna uma view simples de agradecimento
+        return view('public.certificate_confirmed', ['cert' => $cert]);
     }
 }

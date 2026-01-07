@@ -19,6 +19,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('alerts:send')->dailyAt('08:00');
         // Executa a verificação todos os dias à meia-noite
         $schedule->command('office:check-expirations')->daily();
+        // Roda o comando todos os dias às 08:00 da manhã
+        Schedule::command('certificates:check-expiration')->dailyAt('08:00');
     }
 
     /**

@@ -65,4 +65,10 @@ class Client extends Model
     {
         return $this->hasMany(ClientDocument::class);
     }
+
+    // app/Models/Client.php
+    public function certificates()
+    {
+        return $this->hasMany(ClientCertificate::class);
+    }
 }

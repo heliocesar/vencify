@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Client;
 use App\Mail\SendClientDocuments;
+use App\Models\ClientCertificate;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 
 class ClientController extends Controller
 {
@@ -123,5 +125,37 @@ class ClientController extends Controller
             \Log::error("Falha SMTP: " . $e->getMessage());
             return back()->with('error', 'Erro técnico ao disparar e-mail.');
         }
+    }
+
+    public function storeCertificate(Request $request, Client $client)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'type' => 'required|in:A1,A3',
+            'expires_at' => 'required|date',
+            'password' => 'nullable|string',
+            'certificate_file' => 'nullable|file|max:5120', // Max 5MB
+        ]);
+
+        if ($request->hasFile('certificate_file')) {
+            // Salva na pasta privada do cliente
+            $path = $request->file('certificate_file')->store('certificates/' . $client->id, 'public');
+            $validated['file_path'] = $path;
+        }
+
+        $client->certificates()->create($validated);
+
+        return back()->with('success', 'Certificado adicionado com sucesso!');
+    }
+
+    public function destroyCertificate(ClientCertificate $certificate)
+    {
+        // Opcional: deletar o arquivo do storage antes de remover do banco
+        if ($certificate->file_path) {
+            Storage::disk('public')->delete($certificate->file_path);
+        }
+
+        $certificate->delete();
+        return back()->with('success', 'Certificado removido!');
     }
 }

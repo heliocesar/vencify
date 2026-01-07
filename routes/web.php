@@ -13,7 +13,10 @@ Route::get('/assinatura-expirada', function () {
     return view('errors.subscription_expired');
 })->name('subscription.expired')->middleware('auth');
 
-// 3. Importa as rotas do Breeze (Login, Logout, etc.)
+
+// Rotas Públicas (Fora do grupo auth)
+Route::get('/cert/v/{id}', [DashboardController::class, 'confirmCertificateView'])
+    ->name('certificates.public.view');
 
 // 4. Grupo de rotas protegidas por login
 Route::middleware(['auth'])->group(function () {
@@ -33,6 +36,10 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('deadlines', DeadlineController::class);
         Route::post('/clients/{client}/documents', [ClientController::class, 'storeDocument'])->name('clients.documents.store');
         Route::post('/clients/{client}/send-documents', [ClientController::class, 'sendDocuments'])->name('clients.sendDocuments');
+
+        // Rotas de Certificados
+        Route::post('/clients/{client}/certificates', [ClientController::class, 'storeCertificate'])->name('clients.certificates.store');
+        Route::delete('/certificates/{certificate}', [ClientController::class, 'destroyCertificate'])->name('clients.certificates.destroy');
     });
 }); // Este fecha o grupo 'auth'
 
