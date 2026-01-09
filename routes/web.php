@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\{ClientController, DashboardController, DeadlineController, OfficeController};
+use App\Http\Controllers\{ClientController, DashboardController, DeadlineController, OfficeController, ProfileController};
 use Illuminate\Support\Facades\Route;
 
 // 1. Redireciona a raiz para o login
@@ -40,6 +40,9 @@ Route::middleware(['auth'])->group(function () {
         // Rotas de Certificados
         Route::post('/clients/{client}/certificates', [ClientController::class, 'storeCertificate'])->name('clients.certificates.store');
         Route::delete('/certificates/{certificate}', [ClientController::class, 'destroyCertificate'])->name('clients.certificates.destroy');
+
+        Route::get('/perfil/senha', [ProfileController::class, 'editPassword'])->name('profile.password');
+        Route::put('/perfil/senha', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
     });
 }); // Este fecha o grupo 'auth'
 

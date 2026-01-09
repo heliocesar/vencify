@@ -168,7 +168,7 @@
             </div>
         </div>
 
-        {{-- LOGO ABAIXO DA LISTA DE ALERTAS (DEADLINES) --}}
+        {{-- ABA: CERTIFICADOS DIGITAIS A VENCER --}}
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mt-8">
             <div class="p-5 border-b border-gray-100 bg-white flex justify-between items-center">
                 <h2 class="text-md font-bold text-gray-800 flex items-center gap-2">
@@ -181,7 +181,53 @@
                 <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Próximos 30 dias</span>
             </div>
 
-            <div class="overflow-x-auto">
+            {{-- VISÃO MOBILE: CARDS EMPILHADOS --}}
+            <div class="block sm:hidden divide-y divide-gray-100">
+                @forelse ($upcomingCertificates as $cert)
+                    @php
+                        $daysToExpire = now()->startOfDay()->diffInDays($cert->expires_at, false);
+                        $isExpired = $daysToExpire < 0;
+                        $cardBg = $isExpired ? 'bg-red-50' : ($daysToExpire <= 7 ? 'bg-orange-50' : 'bg-white');
+                    @endphp
+                    <div class="p-4 {{ $cardBg }}">
+                        <div class="flex justify-between items-start mb-1">
+                            <a href="{{ route('clients.edit', $cert->client_id) }}"
+                                class="font-black uppercase text-sm text-gray-800">
+                                {{ $cert->client->name }}
+                            </a>
+                            {{-- Status visual de visualização no mobile --}}
+                            @if ($cert->last_alert_viewed_at)
+                                <span
+                                    class="text-[9px] font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded-full uppercase">Visto</span>
+                            @else
+                                <span
+                                    class="text-[9px] font-bold text-yellow-600 bg-yellow-100 px-2 py-0.5 rounded-full uppercase">Pendente</span>
+                            @endif
+                        </div>
+
+                        <div class="flex justify-between items-center text-xs">
+                            <div class="flex flex-col">
+                                <span class="text-gray-500">{{ $cert->name }}</span>
+                                <span class="text-[10px] font-bold text-indigo-500 uppercase">{{ $cert->type }}</span>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-mono font-black {{ $isExpired ? 'text-red-600' : 'text-gray-700' }}">
+                                    {{ $cert->expires_at->format('d/m/Y') }}
+                                </p>
+                                <p
+                                    class="text-[10px] font-bold uppercase {{ $isExpired ? 'text-red-500' : 'text-gray-400' }}">
+                                    {{ $isExpired ? 'Vencido' : 'Expira em ' . $daysToExpire . 'd' }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <p class="p-8 text-center text-gray-400 italic text-sm">Nenhum certificado próximo do vencimento.</p>
+                @endforelse
+            </div>
+
+            {{-- VISÃO DESKTOP: TABELA (Mantida) --}}
+            <div class="hidden sm:block overflow-x-auto">
                 <table class="w-full text-left">
                     <thead class="bg-gray-50 text-gray-500 text-xs uppercase font-bold">
                         <tr>
@@ -193,11 +239,11 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
-                        @forelse ($upcomingCertificates as $cert)
+                        @foreach ($upcomingCertificates as $cert)
+                            {{-- ... (Seu código original da TR permanece igual aqui) ... --}}
                             @php
                                 $daysToExpire = now()->startOfDay()->diffInDays($cert->expires_at, false);
                                 $isExpired = $daysToExpire < 0;
-
                                 $statusClass = $isExpired
                                     ? 'bg-red-100 text-red-700'
                                     : ($daysToExpire <= 7
@@ -218,55 +264,23 @@
                                 <td class="px-6 py-4 text-center font-mono font-bold text-gray-600">
                                     {{ $cert->expires_at->format('d/m/Y') }}
                                 </td>
-
-                                {{-- STATUS DE VISUALIZAÇÃO --}}
                                 <td class="px-6 py-4 text-center">
                                     @if ($cert->last_alert_viewed_at)
-                                        <div class="inline-flex flex-col items-center bg-green-50 px-2 py-1 rounded-lg border border-green-100"
-                                            title="Visualizado em {{ $cert->last_alert_viewed_at->format('d/m/Y H:i') }}">
-                                            <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
-                                                    d="M5 13l4 4L19 7" />
-                                            </svg>
-                                            <span class="text-[8px] font-black text-green-700 uppercase">Confirmado</span>
-                                        </div>
+                                        <span
+                                            class="text-[8px] font-black text-green-700 uppercase bg-green-50 px-2 py-1 rounded-lg border border-green-100">Confirmado</span>
                                     @else
-                                        <div class="inline-flex flex-col items-center bg-yellow-50 px-2 py-1 rounded-lg border border-yellow-100"
-                                            title="Cliente ainda não visualizou o aviso">
-                                            <svg class="w-4 h-4 text-yellow-500" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                            </svg>
-                                            <span
-                                                class="text-[8px] font-black text-yellow-700 uppercase tracking-tighter">Pendente</span>
-                                        </div>
+                                        <span
+                                            class="text-[8px] font-black text-yellow-700 uppercase bg-yellow-50 px-2 py-1 rounded-lg border border-yellow-100">Pendente</span>
                                     @endif
                                 </td>
-
                                 <td class="px-6 py-4 text-right">
                                     <span
                                         class="text-[10px] font-black uppercase px-2 py-1 rounded-md {{ $statusClass }}">
-                                        @if ($isExpired)
-                                            Vencido há {{ abs($daysToExpire) }} dias
-                                        @elseif($daysToExpire == 0)
-                                            Vence Hoje
-                                        @else
-                                            Vence em {{ $daysToExpire }} dias
-                                        @endif
+                                        {{ $isExpired ? 'Vencido' : 'Em ' . $daysToExpire . ' dias' }}
                                     </span>
                                 </td>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="p-8 text-center text-gray-400 italic text-sm">
-                                    Nenhum certificado expirando nos próximos 30 dias.
-                                </td>
-                            </tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
                 </table>
             </div>

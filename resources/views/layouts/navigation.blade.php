@@ -10,13 +10,11 @@
 
                 {{-- LINKS DESKTOP --}}
                 <div class="hidden space-x-8 sm:-my-px sm:ml-10 sm:flex h-full">
-                    {{-- Link VISÍVEL PARA TODOS --}}
                     <a href="{{ route('dashboard') }}"
                         class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-bold leading-5 transition {{ request()->routeIs('dashboard') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                         Dashboard
                     </a>
 
-                    {{-- Link EXCLUSIVO SUPER ADMIN --}}
                     @if (auth()->user()->role === 'super_admin')
                         <a href="{{ route('offices.index') }}"
                             class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-bold leading-5 transition {{ request()->routeIs('offices.*') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
@@ -24,7 +22,6 @@
                         </a>
                     @endif
 
-                    {{-- Links VISÍVEIS APENAS PARA CONTADORES --}}
                     @if (auth()->user()->role !== 'super_admin')
                         <a href="{{ route('clients.index') }}"
                             class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-bold leading-5 transition {{ request()->routeIs('clients.*') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
@@ -39,7 +36,7 @@
             </div>
 
             {{-- DESKTOP: INFO USUÁRIO --}}
-            <div class="hidden sm:flex sm:items-center sm:ml-6 gap-4">
+            <div class="hidden sm:flex sm:items-center sm:ml-6 gap-3">
                 <div class="text-right mr-2">
                     <p class="text-xs font-black text-gray-900 uppercase leading-none">{{ Auth::user()->name }}</p>
                     <p class="text-[10px] font-bold text-indigo-500 uppercase tracking-widest mt-1">
@@ -47,10 +44,19 @@
                     </p>
                 </div>
 
+                {{-- BOTÃO ALTERAR SENHA --}}
+                <a href="{{ route('profile.password') }}" title="Segurança"
+                    class="p-2.5 rounded-xl text-gray-400 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 transition border border-transparent hover:border-indigo-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </a>
+
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button
-                        class="inline-flex items-center px-4 py-2 text-sm font-bold rounded-xl text-red-600 bg-red-50 hover:bg-red-100 transition">
+                        class="inline-flex items-center px-4 py-2.5 text-xs font-black uppercase tracking-widest rounded-xl text-red-600 bg-red-50 hover:bg-red-100 transition">
                         Sair
                     </button>
                 </form>
@@ -101,6 +107,22 @@
                     Vencimentos
                 </a>
             @endif
+
+            <hr class="border-gray-100 my-2">
+
+            {{-- Link de Alterar Senha Mobile --}}
+            <a href="{{ route('profile.password') }}"
+                class="block pl-3 pr-4 py-2 border-l-4 text-base font-bold border-transparent text-gray-500 hover:bg-indigo-50 hover:text-indigo-600">
+                Alterar Minha Senha
+            </a>
+
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit"
+                    class="w-full text-left block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-bold text-red-600 hover:bg-red-50">
+                    Sair do Sistema
+                </button>
+            </form>
         </div>
     </div>
 </nav>
