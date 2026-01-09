@@ -35,7 +35,8 @@ class DeadlineController extends Controller
             'client_id' => 'required|exists:clients,id',
             'type' => 'required',
             'due_date' => 'required|date',
-            'files.*' => 'nullable|file|mimes:pdf,jpg,png|max:10240', // Valida cada arquivo do array
+            'files.*' => 'nullable|file|mimes:pdf,jpg,png|max:10240',
+            'is_recurring' => 'boolean|nullable',
         ]);
 
         $deadline = Deadline::create($request->only('client_id', 'type', 'due_date', 'notes'));
@@ -69,6 +70,7 @@ class DeadlineController extends Controller
             'due_date' => 'required|date',
             'status' => 'required|in:pending,done',
             'notes' => 'nullable|string',
+            'is_recurring' => 'boolean|nullable',
             'files.*' => 'nullable|file|mimes:pdf,jpg,png|max:10240', // Adicione esta linha
         ]);
 

@@ -21,6 +21,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('office:check-expirations')->daily();
         // Roda o comando todos os dias às 08:00 da manhã
         Schedule::command('certificates:check-expiration')->dailyAt('08:00');
+        // Roda todo dia 01 do mês à meia-noite
+        $schedule->command('deadlines:generate-recurring')->monthlyOn(1, '00:00');
     }
 
     /**

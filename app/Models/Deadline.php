@@ -10,8 +10,7 @@ class Deadline extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['client_id', 'type', 'due_date', 'status', 'notes', 'file_path'];
-
+    protected $fillable = ['client_id', 'type', 'due_date', 'status', 'notes', 'file_path', 'is_recurring'];
     protected $casts = [
         'due_date' => 'date',
     ];

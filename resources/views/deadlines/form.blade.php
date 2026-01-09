@@ -41,6 +41,15 @@
         </div>
     </div>
 
+    <div class="flex items-center gap-2 mb-4">
+        <input type="checkbox" name="is_recurring" id="is_recurring" value="1"
+            {{ old('is_recurring', $deadline->is_recurring ?? false) ? 'checked' : '' }}
+            class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+        <label for="is_recurring" class="text-sm font-bold text-gray-700">
+            Repetir mensalmente (Criar automaticamente todo dia 01)
+        </label>
+    </div>
+
     {{-- Status (Apenas edição) --}}
     @if (isset($deadline))
         <div>
