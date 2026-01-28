@@ -16,8 +16,8 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         // Roda todo dia às 08:00 da manhã
-        $schedule->command('alerts:send')->everyMinute();
-        // $schedule->command('alerts:send')->dailyAt('08:00');
+        // $schedule->command('alerts:send')->everyMinute();
+        $schedule->command('alerts:send')->dailyAt('08:00');
         // Executa a verificação todos os dias à meia-noite
         $schedule->command('office:check-expirations')->daily();
         // Roda o comando todos os dias às 08:00 da manhã
