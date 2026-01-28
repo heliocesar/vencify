@@ -48,6 +48,7 @@ class SendDeadlineAlerts extends Command
                 }
 
                 try {
+                    $this->info("Tentando enviar para: '{$officeEmail}'"); // Adicione isso aqui
                     // 1. DISPARO DE E-MAIL
                     Mail::to($officeEmail)->send(new DeadlineAlertMail($deadline));
 
