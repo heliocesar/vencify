@@ -7,7 +7,7 @@ Olá, você tem um vencimento próximo:
 - **Tipo:** {{ $deadline->type }}
 - **Data de vencimento:** {{ \Carbon\Carbon::parse($deadline->due_date)->format('d/m/Y') }}
 
-@component('mail::button', ['url' => route('dashboard')])
+@component('mail::button', ['url' => 'https://vencify.com.br/dashboard'])
 Ver Dashboard
 @endcomponent
 
