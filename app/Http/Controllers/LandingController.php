@@ -25,11 +25,10 @@ class LandingController extends Controller
 
         $body = implode("\n\n", $lines);
 
-        Mail::send([], [], function ($message) use ($data, $body) {
+        Mail::raw($body, function ($message) use ($data) {
             $message->to('admin@vencify.com.br')
                 ->subject('Contato - Landing Page Vencify')
-                ->setBody($body, 'text/plain')
-                ->replyTo($data['email'], $data['nome']);
+                ->setReplyTo([$data['email'] => $data['nome']]);
         });
 
         return back()->with('contact_sent', true);
