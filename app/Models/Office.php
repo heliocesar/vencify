@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Traits\Auditable;
 
 class Office extends Model
 {
-    use HasFactory;
+    use HasFactory, Auditable;
 
     // Adicione 'plan_type', 'expires_at', 'is_active' e 'last_payment_at' aqui
     protected $fillable = [

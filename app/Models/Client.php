@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Traits\Auditable;
 
 class Client extends Model
 {
+    use Auditable;
+
     protected $fillable = [
         'office_id',
         'name',

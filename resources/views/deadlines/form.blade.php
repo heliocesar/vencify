@@ -39,6 +39,21 @@
                 <span id="feedback-text"></span>
             </div>
         </div>
+
+        {{-- Responsável --}}
+        <div>
+            <label class="block text-sm font-bold text-gray-700 mb-1">Responsável</label>
+            <select name="user_id"
+                class="w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-gray-50 p-2.5">
+                <option value="">Sem responsável</option>
+                @foreach ($users as $user)
+                    <option value="{{ $user->id }}"
+                        {{ old('user_id', $deadline->user_id ?? '') == $user->id ? 'selected' : '' }}>
+                        {{ $user->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
     </div>
 
     <div class="flex items-center gap-2 mb-4">
@@ -46,7 +61,7 @@
             {{ old('is_recurring', $deadline->is_recurring ?? false) ? 'checked' : '' }}
             class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
         <label for="is_recurring" class="text-sm font-bold text-gray-700">
-            Repetir mensalmente (Criar automaticamente todo dia 01)
+            Repetir mensalmente (ajusta para próximo dia útil)
         </label>
     </div>
 

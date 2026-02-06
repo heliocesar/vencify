@@ -27,11 +27,20 @@
                             class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-bold leading-5 transition {{ request()->routeIs('clients.*') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                             Clientes
                         </a>
+                        <a href="{{ route('deadlines.calendar') }}"
+                            class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-bold leading-5 transition {{ request()->routeIs('deadlines.calendar') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                            Agenda
+                        </a>
                         <a href="{{ route('deadlines.index') }}"
-                            class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-bold leading-5 transition {{ request()->routeIs('deadlines.*') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                            class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-bold leading-5 transition {{ request()->routeIs('deadlines.index', 'deadlines.create', 'deadlines.edit') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                             Vencimentos
                         </a>
                     @endif
+
+                    <a href="{{ route('audit-logs.index') }}"
+                        class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-bold leading-5 transition {{ request()->routeIs('audit-logs.index') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                        Auditoria
+                    </a>
                 </div>
             </div>
 
@@ -102,11 +111,20 @@
                     class="block pl-3 pr-4 py-2 border-l-4 text-base font-bold {{ request()->routeIs('clients.*') ? 'border-indigo-500 text-indigo-700 bg-indigo-50' : 'border-transparent text-gray-600' }}">
                     Clientes
                 </a>
+                <a href="{{ route('deadlines.calendar') }}"
+                    class="block pl-3 pr-4 py-2 border-l-4 text-base font-bold {{ request()->routeIs('deadlines.calendar') ? 'border-indigo-500 text-indigo-700 bg-indigo-50' : 'border-transparent text-gray-600' }}">
+                    Agenda
+                </a>
                 <a href="{{ route('deadlines.index') }}"
-                    class="block pl-3 pr-4 py-2 border-l-4 text-base font-bold {{ request()->routeIs('deadlines.*') ? 'border-indigo-500 text-indigo-700 bg-indigo-50' : 'border-transparent text-gray-600' }}">
+                    class="block pl-3 pr-4 py-2 border-l-4 text-base font-bold {{ request()->routeIs('deadlines.index', 'deadlines.create', 'deadlines.edit') ? 'border-indigo-500 text-indigo-700 bg-indigo-50' : 'border-transparent text-gray-600' }}">
                     Vencimentos
                 </a>
             @endif
+
+            <a href="{{ route('audit-logs.index') }}"
+                class="block pl-3 pr-4 py-2 border-l-4 text-base font-bold {{ request()->routeIs('audit-logs.index') ? 'border-indigo-500 text-indigo-700 bg-indigo-50' : 'border-transparent text-gray-600' }}">
+                Auditoria
+            </a>
 
             <hr class="border-gray-100 my-2">
 

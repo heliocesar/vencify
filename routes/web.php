@@ -1,11 +1,15 @@
 <?php
 
-use App\Http\Controllers\{ClientController, DashboardController, DeadlineController, OfficeController, ProfileController};
+use App\Http\Controllers\{AuditLogController, ClientController, DashboardController, DeadlineController, OfficeController, ProfileController};
 use Illuminate\Support\Facades\Route;
 
-// 1. Redireciona a raiz para o login
+// 1. Página pública (landing page)
 Route::get('/', function () {
-    return redirect()->route('login');
+    return view('landing');
+})->name('landing');
+
+Route::get('/landing', function () {
+    return view('landing');
 });
 
 // 2. Rota de erro de assinatura (Apenas para usuários logados)
@@ -31,6 +35,8 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['check.subscription'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/deadlines/report-pdf', [DeadlineController::class, 'exportPdf'])->name('deadlines.export-pdf');
+        Route::get('/deadlines/calendar', [DeadlineController::class, 'calendar'])->name('deadlines.calendar');
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
 
         Route::resource('clients', ClientController::class);
         Route::resource('deadlines', DeadlineController::class);

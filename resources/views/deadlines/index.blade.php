@@ -3,10 +3,16 @@
 @section('header')
     <div class="flex items-center justify-between">
         <h2 class="font-bold text-xl text-gray-800 leading-tight">Vencimentos</h2>
-        <a href="{{ route('deadlines.create') }}"
-            class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 shadow-sm transition">
-            + <span class="hidden sm:inline ml-1">Novo Vencimento</span>
-        </a>
+        <div class="flex gap-2">
+            <a href="{{ route('deadlines.calendar') }}"
+                class="inline-flex items-center px-4 py-2 bg-white border border-gray-200 rounded-lg font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-50 transition">
+                Agenda
+            </a>
+            <a href="{{ route('deadlines.create') }}"
+                class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-lg font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 shadow-sm transition">
+                + <span class="hidden sm:inline ml-1">Novo Vencimento</span>
+            </a>
+        </div>
     </div>
 @endsection
 

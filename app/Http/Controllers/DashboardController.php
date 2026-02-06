@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Models\Deadline;
 use App\Models\Client;
 use App\Models\ClientCertificate;
@@ -51,6 +52,65 @@ class DashboardController extends Controller
             ->orderBy('due_date', 'asc')
             ->get();
 
+        $today = now()->startOfDay();
+        $overdueCount = Deadline::where('status', 'pending')
+            ->whereHas('client', function ($query) use ($officeId) {
+                $query->where('office_id', $officeId);
+            })
+            ->whereDate('due_date', '<', $today)
+            ->count();
+
+        $dueTodayCount = Deadline::where('status', 'pending')
+            ->whereHas('client', function ($query) use ($officeId) {
+                $query->where('office_id', $officeId);
+            })
+            ->whereDate('due_date', '=', $today)
+            ->count();
+
+        $dueIn7Count = Deadline::where('status', 'pending')
+            ->whereHas('client', function ($query) use ($officeId) {
+                $query->where('office_id', $officeId);
+            })
+            ->whereDate('due_date', '>', $today)
+            ->whereDate('due_date', '<=', $today->copy()->addDays(7))
+            ->count();
+
+        $criticalCount = Deadline::where('status', 'pending')
+            ->whereHas('client', function ($query) use ($officeId) {
+                $query->where('office_id', $officeId);
+            })
+            ->whereDate('due_date', '<=', $today->copy()->addDays(2))
+            ->count();
+
+        $deadlinesByClient = Deadline::select('client_id', DB::raw('count(*) as total'))
+            ->where('status', 'pending')
+            ->whereHas('client', function ($query) use ($officeId) {
+                $query->where('office_id', $officeId);
+            })
+            ->groupBy('client_id')
+            ->orderByDesc('total')
+            ->with('client')
+            ->take(5)
+            ->get();
+
+        $deadlinesByResponsible = Deadline::select('user_id', DB::raw('count(*) as total'))
+            ->where('status', 'pending')
+            ->whereHas('client', function ($query) use ($officeId) {
+                $query->where('office_id', $officeId);
+            })
+            ->groupBy('user_id')
+            ->orderByDesc('total')
+            ->with('responsible')
+            ->take(5)
+            ->get();
+
+        $riskChart = [
+            ['label' => 'Atrasados', 'count' => $overdueCount, 'color' => 'bg-red-500'],
+            ['label' => 'Vencem Hoje', 'count' => $dueTodayCount, 'color' => 'bg-orange-500'],
+            ['label' => 'Até 7 dias', 'count' => $dueIn7Count, 'color' => 'bg-yellow-500'],
+            ['label' => 'Críticos', 'count' => $criticalCount, 'color' => 'bg-indigo-500'],
+        ];
+
         // 6. Certificados Digitais vencendo nos próximos 30 dias
         $upcomingCertificates = \App\Models\ClientCertificate::with('client')
             ->whereHas('client', function ($query) use ($officeId) {
@@ -67,7 +127,14 @@ class DashboardController extends Controller
             'totalPending',
             'totalDone',
             'upcomingDeadlines',
-            'upcomingCertificates'
+            'upcomingCertificates',
+            'overdueCount',
+            'dueTodayCount',
+            'dueIn7Count',
+            'criticalCount',
+            'deadlinesByClient',
+            'deadlinesByResponsible',
+            'riskChart'
         ));
     }
 

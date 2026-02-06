@@ -29,6 +29,24 @@
                 <h3 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Vencimentos Concluídos</h3>
                 <p class="text-2xl font-black text-green-600 mt-1">{{ $totalDone }}</p>
             </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-red-500">
+                    <h3 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Atrasados</h3>
+                    <p class="text-2xl font-black text-red-600 mt-1">{{ $overdueCount }}</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-orange-500">
+                    <h3 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Vencem Hoje</h3>
+                    <p class="text-2xl font-black text-orange-600 mt-1">{{ $dueTodayCount }}</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-yellow-500">
+                    <h3 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Vencem em 7 dias</h3>
+                    <p class="text-2xl font-black text-yellow-600 mt-1">{{ $dueIn7Count }}</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-indigo-500">
+                    <h3 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Críticos (até 2 dias)</h3>
+                    <p class="text-2xl font-black text-indigo-600 mt-1">{{ $criticalCount }}</p>
+                </div>
+
         </div>
 
         {{-- NOVO BLOCO: CONTROLE DE HONORÁRIOS --}}
@@ -72,7 +90,6 @@
                 </div>
             </div>
         </div>
-
         {{-- LISTA DE ALERTAS --}}
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mt-6">
             <div class="p-5 border-b border-gray-100 bg-white flex justify-between items-center">
@@ -285,5 +302,79 @@
                 </table>
             </div>
         </div>
+
+        {{-- BLOCO: DASHBOARD DE RISCO --}}
+        <div class="mb-8">
+                        
+            <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm mt-4">
+                <h3 class="text-[10px] font-bold text-gray-400 uppercase mb-4 tracking-wider">Distribuição de Risco</h3>
+                @php
+                    $riskTotal = max($totalPending, 1);
+                @endphp
+                <div class="space-y-3">
+                    @foreach ($riskChart as $item)
+                        @php
+                            $percent = round(($item['count'] / $riskTotal) * 100);
+                        @endphp
+                        <div>
+                            <div class="flex justify-between items-center text-[10px] font-bold uppercase text-gray-500 mb-1">
+                                <span>{{ $item['label'] }}</span>
+                                <span>{{ $item['count'] }} ({{ $percent }}%)</span>
+                            </div>
+                            <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                                <div class="h-2 {{ $item['color'] }}" style="width: {{ $percent }}%"></div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+                    <h3 class="text-[10px] font-bold text-gray-400 uppercase mb-4 tracking-wider">Por Cliente</h3>
+                    @php
+                        $maxClient = max($deadlinesByClient->pluck('total')->max() ?? 0, 1);
+                    @endphp
+                    <div class="space-y-3">
+                        @forelse ($deadlinesByClient as $row)
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-gray-700 truncate">
+                                    {{ $row->client->name ?? 'Cliente removido' }}
+                                </span>
+                                <span class="text-xs font-black text-indigo-600">{{ $row->total }}</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden -mt-1">
+                                <div class="h-1.5 bg-indigo-500" style="width: {{ round(($row->total / $maxClient) * 100) }}%"></div>
+                            </div>
+                        @empty
+                            <p class="text-xs text-gray-400 italic">Sem pendências.</p>
+                        @endforelse
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+                    <h3 class="text-[10px] font-bold text-gray-400 uppercase mb-4 tracking-wider">Por Responsável</h3>
+                    @php
+                        $maxResponsible = max($deadlinesByResponsible->pluck('total')->max() ?? 0, 1);
+                    @endphp
+                    <div class="space-y-3">
+                        @forelse ($deadlinesByResponsible as $row)
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-gray-700 truncate">
+                                    {{ $row->responsible->name ?? 'Sem responsável' }}
+                                </span>
+                                <span class="text-xs font-black text-indigo-600">{{ $row->total }}</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden -mt-1">
+                                <div class="h-1.5 bg-indigo-500" style="width: {{ round(($row->total / $maxResponsible) * 100) }}%"></div>
+                            </div>
+                        @empty
+                            <p class="text-xs text-gray-400 italic">Sem pendências.</p>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 @endsection
