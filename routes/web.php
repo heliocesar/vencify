@@ -8,6 +8,9 @@ Route::get('/', function () {
     return view('landing');
 })->name('landing');
 
+Route::post('/', [\App\Http\Controllers\LandingController::class, 'sendContact'])
+    ->name('landing.contact');
+
 Route::get('/landing', function () {
     return view('landing');
 });

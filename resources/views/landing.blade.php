@@ -221,22 +221,33 @@
                 </div>
             </div>
             <form class="bg-white border border-white/10 rounded-2xl p-6 shadow-2xl space-y-4"
-                action="mailto:admin@vencify.com.br" method="post" enctype="text/plain">
+                action="{{ route('landing.contact') }}" method="post">
+                @csrf
+                @if (session('contact_sent'))
+                    <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+                        Obrigado! Recebemos seu contato e responderemos em breve.
+                    </div>
+                @endif
+                @if ($errors->any())
+                    <div class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                        Verifique os campos e tente novamente.
+                    </div>
+                @endif
                 <div>
                     <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Nome</label>
-                    <input type="text" name="nome" required
+                    <input type="text" name="nome" required value="{{ old('nome') }}"
                         class="w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-gray-50 p-2.5"
                         placeholder="Seu nome">
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase text-gray-500 mb-1">E-mail</label>
-                    <input type="email" name="email" required
+                    <input type="email" name="email" required value="{{ old('email') }}"
                         class="w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-gray-50 p-2.5"
                         placeholder="contato@escritorio.com">
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Telefone / WhatsApp</label>
-                    <input type="text" name="telefone"
+                    <input type="text" name="telefone" value="{{ old('telefone') }}"
                         class="w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-gray-50 p-2.5"
                         placeholder="(11) 99999-9999">
                 </div>
@@ -244,7 +255,7 @@
                     <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Mensagem</label>
                     <textarea rows="3" name="mensagem" required
                         class="w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-gray-50 p-2.5"
-                        placeholder="Quero uma demonstração"></textarea>
+                        placeholder="Quero uma demonstração">{{ old('mensagem') }}</textarea>
                 </div>
                 <button type="submit"
                     class="w-full inline-flex justify-center px-4 py-3 bg-indigo-600 text-white text-xs font-black uppercase tracking-widest rounded-lg hover:bg-indigo-700 transition">
