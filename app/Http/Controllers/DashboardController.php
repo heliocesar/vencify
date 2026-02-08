@@ -111,6 +111,30 @@ class DashboardController extends Controller
             ['label' => 'Críticos', 'count' => $criticalCount, 'color' => 'bg-indigo-500'],
         ];
 
+        // 7. Indicadores financeiros (estimativas)
+        $avgMinutesPerDeadline = (int) config('metrics.deadline_minutes', 20);
+        $hourlyRate = (float) config('metrics.hourly_rate', 80);
+        $lateFeePerDeadline = (float) config('metrics.late_fee_per_deadline', 150);
+
+        $doneOnTime = Deadline::where('status', 'done')
+            ->whereHas('client', function ($query) use ($officeId) {
+                $query->where('office_id', $officeId);
+            })
+            ->whereRaw('DATE(updated_at) <= due_date')
+            ->count();
+
+        $doneLate = Deadline::where('status', 'done')
+            ->whereHas('client', function ($query) use ($officeId) {
+                $query->where('office_id', $officeId);
+            })
+            ->whereRaw('DATE(updated_at) > due_date')
+            ->count();
+
+        $estimatedHoursSaved = round(($doneOnTime * $avgMinutesPerDeadline) / 60, 1);
+        $estimatedTimeSavings = $estimatedHoursSaved * $hourlyRate;
+        $estimatedDelayAvoided = $doneOnTime * $lateFeePerDeadline;
+        $estimatedRiskExposure = $overdueCount * $lateFeePerDeadline;
+
         // 6. Certificados Digitais vencendo nos próximos 30 dias
         $upcomingCertificates = \App\Models\ClientCertificate::with('client')
             ->whereHas('client', function ($query) use ($officeId) {
@@ -134,7 +158,16 @@ class DashboardController extends Controller
             'criticalCount',
             'deadlinesByClient',
             'deadlinesByResponsible',
-            'riskChart'
+            'riskChart',
+            'doneOnTime',
+            'doneLate',
+            'estimatedHoursSaved',
+            'estimatedTimeSavings',
+            'estimatedDelayAvoided',
+            'estimatedRiskExposure',
+            'avgMinutesPerDeadline',
+            'hourlyRate',
+            'lateFeePerDeadline'
         ));
     }
 
