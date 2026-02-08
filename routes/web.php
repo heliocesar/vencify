@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\{AuditLogController, ClientController, DashboardController, DeadlineController, OfficeController, ProfileController};
+use App\Http\Controllers\{AuditLogController, ClientController, DashboardController, DeadlineController, InvoiceController, ManualController, OfficeController, ProfileController};
 use Illuminate\Support\Facades\Route;
 
 // 1. Página pública (landing page)
@@ -40,9 +40,19 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/deadlines/report-pdf', [DeadlineController::class, 'exportPdf'])->name('deadlines.export-pdf');
         Route::get('/deadlines/calendar', [DeadlineController::class, 'calendar'])->name('deadlines.calendar');
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+        Route::get('/manual', [ManualController::class, 'index'])->name('manual.index');
+        Route::get('/manual/pdf', [ManualController::class, 'pdf'])->name('manual.pdf');
 
         Route::resource('clients', ClientController::class);
         Route::resource('deadlines', DeadlineController::class);
+        Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+        Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
+        Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
+        Route::get('/invoices/{invoice}/download/{type}', [InvoiceController::class, 'download'])
+            ->where('type', 'xml|pdf')
+            ->name('invoices.download');
+        Route::post('/invoices/{invoice}/send', [InvoiceController::class, 'sendEmail'])->name('invoices.send');
+        Route::post('/invoices/{invoice}/issue', [InvoiceController::class, 'issue'])->name('invoices.issue');
         Route::post('/clients/{client}/documents', [ClientController::class, 'storeDocument'])->name('clients.documents.store');
         Route::post('/clients/{client}/send-documents', [ClientController::class, 'sendDocuments'])->name('clients.sendDocuments');
 

@@ -36,12 +36,30 @@ class ClientController extends Controller
             'due_day'   => 'nullable|integer|min:1|max:31',
             'is_active' => 'required|boolean',
             'notes'     => 'nullable|string',
+            'nfe_uf' => 'nullable|string|size:2',
+            'nfe_environment' => 'nullable|in:homologacao,producao',
+            'nfe_provider' => 'nullable|string|max:80',
+            'nfe_series' => 'nullable|string|max:10',
+            'nfe_next_number' => 'nullable|integer|min:1',
+            'nfe_enabled' => 'nullable|boolean',
+            'nfe_ie' => 'nullable|string|max:20',
+            'nfe_crt' => 'nullable|string|max:3',
+            'nfe_regime' => 'nullable|string|max:60',
+            'nfe_address' => 'nullable|string|max:255',
+            'nfe_number' => 'nullable|string|max:20',
+            'nfe_neighborhood' => 'nullable|string|max:255',
+            'nfe_city' => 'nullable|string|max:255',
+            'nfe_city_code' => 'nullable|string|max:20',
+            'nfe_zip' => 'nullable|string|max:10',
+            'nfe_phone' => 'nullable|string|max:20',
         ]);
 
         // Limpeza das máscaras e preparação dos dados
         $validatedData['office_id'] = auth()->user()->office_id;
         $validatedData['document']  = $request->document ? preg_replace('/[^0-9]/', '', $request->document) : null;
         $validatedData['whatsapp']  = $request->whatsapp ? preg_replace('/\D/', '', $request->whatsapp) : null;
+        $validatedData['nfe_uf'] = $request->nfe_uf ? strtoupper($request->nfe_uf) : null;
+        $validatedData['nfe_enabled'] = (bool) $request->input('nfe_enabled', false);
 
         Client::create($validatedData);
 
@@ -66,11 +84,29 @@ class ClientController extends Controller
             'due_day'   => 'nullable|integer|min:1|max:31',
             'is_active' => 'required|boolean',
             'notes'     => 'nullable|string',
+            'nfe_uf' => 'nullable|string|size:2',
+            'nfe_environment' => 'nullable|in:homologacao,producao',
+            'nfe_provider' => 'nullable|string|max:80',
+            'nfe_series' => 'nullable|string|max:10',
+            'nfe_next_number' => 'nullable|integer|min:1',
+            'nfe_enabled' => 'nullable|boolean',
+            'nfe_ie' => 'nullable|string|max:20',
+            'nfe_crt' => 'nullable|string|max:3',
+            'nfe_regime' => 'nullable|string|max:60',
+            'nfe_address' => 'nullable|string|max:255',
+            'nfe_number' => 'nullable|string|max:20',
+            'nfe_neighborhood' => 'nullable|string|max:255',
+            'nfe_city' => 'nullable|string|max:255',
+            'nfe_city_code' => 'nullable|string|max:20',
+            'nfe_zip' => 'nullable|string|max:10',
+            'nfe_phone' => 'nullable|string|max:20',
         ]);
 
         // Limpeza das máscaras antes do update
         $validatedData['document'] = $request->document ? preg_replace('/[^0-9]/', '', $request->document) : null;
         $validatedData['whatsapp'] = $request->whatsapp ? preg_replace('/\D/', '', $request->whatsapp) : null;
+        $validatedData['nfe_uf'] = $request->nfe_uf ? strtoupper($request->nfe_uf) : null;
+        $validatedData['nfe_enabled'] = (bool) $request->input('nfe_enabled', false);
 
         $client->update($validatedData);
 

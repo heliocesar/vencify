@@ -329,7 +329,7 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            <!-- <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                 <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
                     <h3 class="text-[10px] font-bold text-gray-400 uppercase mb-4 tracking-wider">Por Cliente</h3>
                     @php
@@ -373,7 +373,7 @@
                         @endforelse
                     </div>
                 </div>
-            </div>
+            </div> -->
         </div>
 
     </div>

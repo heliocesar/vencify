@@ -8,6 +8,7 @@
 
     <title>{{ config('app.name', 'Vencify') }} - Gestão inteligente de prazos</title>
 
+    <link rel="icon" href="{{ asset('img/favicon.png') }}" type="image/png">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
     <link rel="stylesheet" href="{{ mix('css/app.css') }}">
     <script src="{{ mix('js/app.js') }}" defer></script>

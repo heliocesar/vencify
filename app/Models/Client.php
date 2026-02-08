@@ -9,6 +9,10 @@ class Client extends Model
 {
     use Auditable;
 
+    protected $casts = [
+        'nfe_enabled' => 'boolean',
+    ];
+
     protected $fillable = [
         'office_id',
         'name',
@@ -19,6 +23,22 @@ class Client extends Model
         'due_day',    // Novo
         'is_active',  // Novo
         'notes',
+        'nfe_uf',
+        'nfe_environment',
+        'nfe_provider',
+        'nfe_series',
+        'nfe_next_number',
+        'nfe_enabled',
+        'nfe_ie',
+        'nfe_crt',
+        'nfe_regime',
+        'nfe_address',
+        'nfe_number',
+        'nfe_neighborhood',
+        'nfe_city',
+        'nfe_city_code',
+        'nfe_zip',
+        'nfe_phone',
     ];
 
     protected static function booted()
@@ -73,5 +93,10 @@ class Client extends Model
     public function certificates()
     {
         return $this->hasMany(ClientCertificate::class);
+    }
+
+    public function invoices()
+    {
+        return $this->hasMany(Invoice::class);
     }
 }
